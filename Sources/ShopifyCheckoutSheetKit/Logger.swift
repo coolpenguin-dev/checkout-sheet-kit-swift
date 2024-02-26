@@ -22,6 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 */
 
 import Foundation
+import os.log
 
 public protocol Logger {
 	func log(_ message: String)
@@ -29,11 +30,18 @@ public protocol Logger {
 }
 
 public class NoOpLogger: Logger {
-	public func log(_ message: String) {
+	public func log(_ message: String) {}
 
-	}
+	public func clearLogs() {}
+}
 
-	public func clearLogs() {
+internal protocol ProductionLogger {
+	func logError(_ error: Error, _ message: String)
+}
 
+internal struct InternalLogger: ProductionLogger {
+	public func logError(_ error: Error, _ message: String) {
+		let logMessage = "[ShopifyCheckoutSheetKit] \(message): \(error.localizedDescription) (Please report this to the Shopify team at https://github.com/Shopify/checkout-sheet-kit-swift)"
+		os_log(.error, "%{public}@", logMessage)
 	}
 }
